@@ -1,4 +1,5 @@
 import type { ApiFetchFn } from "@bio-mcp/shared/codemode/catalog";
+import { isJsonMediaType } from "@bio-mcp/shared/http/response-reader";
 import { federalRegisterFetch } from "./http";
 import {fail, readFederalResponse} from "./read-response";
 
@@ -20,7 +21,7 @@ export function createFederalRegisterApiFetch(): ApiFetchFn {
 		}
 
 		const contentType = response.headers.get("content-type") || "";
-		if (!contentType.includes("json")) {
+		if (!isJsonMediaType(contentType)) {
 			if (request.path.split("?")[0].endsWith(".json")) fail("Expected JSON from Federal Register", 502, {response: text, content_type: contentType, path: request.path});
 			return { status: response.status, data: text };
 		}
